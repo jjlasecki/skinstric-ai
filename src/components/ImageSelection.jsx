@@ -75,7 +75,7 @@ function Rhombuses({ className = "" }) {
   );
 }
 
-export default function ImageSelection({ onBack }) {
+export default function ImageSelection({ onBack, onAnalysisComplete }) {
   const fileInputRef = useRef(null);
   const submissionInProgressRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -105,6 +105,8 @@ export default function ImageSelection({ onBack }) {
     setErrorMessage("");
     submissionInProgressRef.current = true;
     setIsLoading(true);
+
+    let validatedAnalysisData;
 
     try {
       let dataUrl;
@@ -160,10 +162,13 @@ export default function ImageSelection({ onBack }) {
       }
 
       console.log("Phase 2 response:", responseData);
+      validatedAnalysisData = responseData;
     } finally {
       submissionInProgressRef.current = false;
       setIsLoading(false);
     }
+
+    onAnalysisComplete?.(validatedAnalysisData);
   };
 
   if (isLoading) {

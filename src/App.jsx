@@ -2,12 +2,14 @@ import { useState } from "react";
 import Header from "./components/Header.jsx";
 import IntroduceYourself from "./components/IntroduceYourself.jsx";
 import ImageSelection from "./components/ImageSelection.jsx";
+import AnalysisSelection from "./components/AnalysisSelection.jsx";
 import NavigationButton from "./components/NavigationButton.jsx";
 
 function App() {
   const [currentPage, setCurrentPage] = useState("landing");
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
+  const [analysisData, setAnalysisData] = useState(null);
   const [introductionStep, setIntroductionStep] = useState("name");
   const [isTakeTestHovered, setIsTakeTestHovered] = useState(false);
   const [isTakeTestFocused, setIsTakeTestFocused] = useState(false);
@@ -15,6 +17,11 @@ function App() {
   const [isDiscoverFocused, setIsDiscoverFocused] = useState(false);
   const isTakeTestActive = isTakeTestHovered || isTakeTestFocused;
   const isDiscoverActive = isDiscoverHovered || isDiscoverFocused;
+
+  const handleAnalysisComplete = (responseData) => {
+    setAnalysisData(responseData);
+    setCurrentPage("analysisSelection");
+  };
 
   if (currentPage === "introduction") {
     return (
@@ -33,7 +40,19 @@ function App() {
 
   if (currentPage === "imageSelection") {
     return (
-      <ImageSelection onBack={() => setCurrentPage("introduction")} />
+      <ImageSelection
+        onBack={() => setCurrentPage("introduction")}
+        onAnalysisComplete={handleAnalysisComplete}
+      />
+    );
+  }
+
+  if (currentPage === "analysisSelection") {
+    return (
+      <AnalysisSelection
+        analysisData={analysisData}
+        onBack={() => setCurrentPage("imageSelection")}
+      />
     );
   }
 
