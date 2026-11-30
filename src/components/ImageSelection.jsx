@@ -6,6 +6,52 @@ import cameraConnector from "../assets/camera-connector.svg";
 import gallery from "../assets/gallery.svg";
 import galleryConnector from "../assets/gallery-connector.svg";
 
+const PHASE_TWO_API_URL =
+  "https://us-central1-api-skinstric-ai.cloudfunctions.net/skinstricPhaseTwo";
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve(reader.result);
+      } else {
+        reject(new Error("The selected image could not be read."));
+      }
+    };
+    reader.onerror = () => reject(new Error("The selected image could not be read."));
+    reader.onabort = () => reject(new Error("Reading the selected image was interrupted."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function isScoreObject(value) {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.keys(value).length > 0 &&
+    Object.values(value).every(
+      (score) => typeof score === "number" && Number.isFinite(score),
+    )
+  );
+}
+
+function hasExpectedAnalysisData(responseData) {
+  return (
+    responseData !== null &&
+    typeof responseData === "object" &&
+    !Array.isArray(responseData) &&
+    typeof responseData.message === "string" &&
+    responseData.data !== null &&
+    typeof responseData.data === "object" &&
+    !Array.isArray(responseData.data) &&
+    isScoreObject(responseData.data.race) &&
+    isScoreObject(responseData.data.age) &&
+    isScoreObject(responseData.data.gender)
+  );
+}
+
 function Rhombuses({ className = "" }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute ${className}`}>
@@ -30,17 +76,23 @@ function Rhombuses({ className = "" }) {
 
 export default function ImageSelection({ onBack }) {
   const fileInputRef = useRef(null);
+  const submissionInProgressRef = useRef(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleGalleryClick = () => {
+    if (submissionInProgressRef.current) {
+      return;
+    }
+
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (event) => {
+  const handleFileChange = async (event) => {
     const [file] = event.target.files ?? [];
     event.target.value = "";
 
-    if (!file) {
+    if (!file || submissionInProgressRef.current) {
       return;
     }
 
@@ -50,29 +102,67 @@ export default function ImageSelection({ onBack }) {
     }
 
     setErrorMessage("");
+    submissionInProgressRef.current = true;
+    setIsLoading(true);
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") {
-        setErrorMessage("The selected image could not be read. Please try another image.");
+    try {
+      let dataUrl;
+      try {
+        dataUrl = await readFileAsDataUrl(file);
+      } catch {
+        setErrorMessage("We couldn't read this image. Please choose another image.");
         return;
       }
 
-      const dataUrlSeparator = reader.result.indexOf(",");
+      const dataUrlSeparator = dataUrl.indexOf(",");
       if (dataUrlSeparator === -1) {
-        setErrorMessage("The selected image could not be read. Please try another image.");
+        setErrorMessage("We couldn't read this image. Please choose another image.");
         return;
       }
 
       const imagePayload = {
-        image: reader.result.slice(dataUrlSeparator + 1),
+        image: dataUrl.slice(dataUrlSeparator + 1),
       };
-      console.log(imagePayload.image.length);
-    };
-    reader.onerror = () => {
-      setErrorMessage("The selected image could not be read. Please try another image.");
-    };
-    reader.readAsDataURL(file);
+
+      let response;
+      try {
+        response = await fetch(PHASE_TWO_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(imagePayload),
+        });
+      } catch {
+        setErrorMessage(
+          "We couldn't connect to the analysis service. Check your connection and try again.",
+        );
+        return;
+      }
+
+      if (!response.ok) {
+        setErrorMessage("The image analysis request failed. Please try again.");
+        return;
+      }
+
+      let responseData;
+      try {
+        responseData = await response.json();
+      } catch {
+        setErrorMessage("The analysis service returned an unreadable response. Please try again.");
+        return;
+      }
+
+      if (!hasExpectedAnalysisData(responseData)) {
+        setErrorMessage("The analysis service returned unexpected data. Please try again.");
+        return;
+      }
+
+      console.log("Phase 2 response:", responseData);
+    } finally {
+      submissionInProgressRef.current = false;
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -84,16 +174,20 @@ export default function ImageSelection({ onBack }) {
         accept="image/*"
         multiple={false}
         onChange={handleFileChange}
+        disabled={isLoading}
         className="hidden"
         tabIndex={-1}
         aria-hidden="true"
       />
-      {errorMessage && (
+      {(errorMessage || isLoading) && (
         <p
-          role="alert"
-          className="fixed bottom-24 left-1/2 z-30 w-[min(90%,32rem)] -translate-x-1/2 rounded border border-red-700 bg-[#FCFCFC] px-4 py-3 text-center text-sm text-red-700 shadow-sm"
+          role={errorMessage ? "alert" : "status"}
+          aria-live={errorMessage ? "assertive" : "polite"}
+          className={`fixed bottom-24 left-1/2 z-30 w-[min(90%,32rem)] -translate-x-1/2 rounded border bg-[#FCFCFC] px-4 py-3 text-center text-sm shadow-sm ${
+            errorMessage ? "border-red-700 text-red-700" : "border-[#A0A4AB] text-[#1A1B1C]"
+          }`}
         >
-          {errorMessage}
+          {errorMessage || "Analyzing image..."}
         </p>
       )}
 
@@ -131,6 +225,7 @@ export default function ImageSelection({ onBack }) {
         <button
           type="button"
           aria-label="Use gallery"
+          disabled={isLoading}
           onClick={handleGalleryClick}
           className="absolute left-[calc(75%-247px)] top-0 h-120.5 w-122 origin-[247px_241px] scale-[0.75] bg-transparent text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1A1B1C] xl:scale-[0.85] 2xl:scale-100"
         >
@@ -172,6 +267,7 @@ export default function ImageSelection({ onBack }) {
         <button
           type="button"
           aria-label="Use gallery"
+          disabled={isLoading}
           onClick={handleGalleryClick}
           className="relative flex h-55 w-55 shrink-0 items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C]"
         >
