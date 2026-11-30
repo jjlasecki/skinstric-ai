@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Header from "./Header.jsx";
 import NavigationButton from "./NavigationButton.jsx";
+import PreparingAnalysis from "./PreparingAnalysis.jsx";
 import camera from "../assets/camera.svg";
 import cameraConnector from "../assets/camera-connector.svg";
 import gallery from "../assets/gallery.svg";
@@ -165,6 +166,10 @@ export default function ImageSelection({ onBack }) {
     }
   };
 
+  if (isLoading) {
+    return <PreparingAnalysis />;
+  }
+
   return (
     <div className="relative min-h-screen overflow-y-auto bg-[#FCFCFC] lg:overflow-hidden">
       <Header showEnterCode={false} />
@@ -179,15 +184,12 @@ export default function ImageSelection({ onBack }) {
         tabIndex={-1}
         aria-hidden="true"
       />
-      {(errorMessage || isLoading) && (
+      {errorMessage && (
         <p
-          role={errorMessage ? "alert" : "status"}
-          aria-live={errorMessage ? "assertive" : "polite"}
-          className={`fixed bottom-24 left-1/2 z-30 w-[min(90%,32rem)] -translate-x-1/2 rounded border bg-[#FCFCFC] px-4 py-3 text-center text-sm shadow-sm ${
-            errorMessage ? "border-red-700 text-red-700" : "border-[#A0A4AB] text-[#1A1B1C]"
-          }`}
+          role="alert"
+          className="fixed bottom-24 left-1/2 z-30 w-[min(90%,32rem)] -translate-x-1/2 rounded border border-red-700 bg-[#FCFCFC] px-4 py-3 text-center text-sm text-red-700 shadow-sm"
         >
-          {errorMessage || "Analyzing image..."}
+          {errorMessage}
         </p>
       )}
 
