@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import Header from "./Header.jsx";
 import NavigationButton from "./NavigationButton.jsx";
 import camera from "../assets/camera.svg";
@@ -28,35 +29,99 @@ function Rhombuses({ className = "" }) {
 }
 
 export default function ImageSelection({ onBack }) {
+  const fileInputRef = useRef(null);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleGalleryClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event) => {
+    const [file] = event.target.files ?? [];
+    event.target.value = "";
+
+    if (!file) {
+      return;
+    }
+
+    if (!file.type.startsWith("image/") || file.size === 0) {
+      setErrorMessage("Please select a valid image file.");
+      return;
+    }
+
+    setErrorMessage("");
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        setErrorMessage("The selected image could not be read. Please try another image.");
+        return;
+      }
+
+      const dataUrlSeparator = reader.result.indexOf(",");
+      if (dataUrlSeparator === -1) {
+        setErrorMessage("The selected image could not be read. Please try another image.");
+        return;
+      }
+
+      const imagePayload = {
+        image: reader.result.slice(dataUrlSeparator + 1),
+      };
+      console.log(imagePayload.image.length);
+    };
+    reader.onerror = () => {
+      setErrorMessage("The selected image could not be read. Please try another image.");
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <div className="relative min-h-screen overflow-y-auto bg-[#FCFCFC] lg:overflow-hidden">
       <Header showEnterCode={false} />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple={false}
+        onChange={handleFileChange}
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+      {errorMessage && (
+        <p
+          role="alert"
+          className="fixed bottom-24 left-1/2 z-30 w-[min(90%,32rem)] -translate-x-1/2 rounded border border-red-700 bg-[#FCFCFC] px-4 py-3 text-center text-sm text-red-700 shadow-sm"
+        >
+          {errorMessage}
+        </p>
+      )}
 
       <p className="absolute left-8 top-21.5 z-10 text-[16px] font-semibold leading-6 tracking-[-0.02em] text-[#1A1B1C]">
         TO START ANALYSIS
       </p>
 
-      <main className="absolute inset-x-0 top-1/2 hidden h-[482px] -translate-y-1/2 lg:block">
+      <main className="absolute inset-x-0 top-1/2 hidden h-120.5 -translate-y-1/2 lg:block">
         <button
           type="button"
           aria-label="Use camera"
-          className="absolute left-[calc(25%-241px)] top-0 h-[482px] w-[520px] origin-[241px_241px] scale-[0.75] bg-transparent text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1A1B1C] xl:scale-[0.85] 2xl:scale-100"
+          className="absolute left-[calc(25%-241px)] top-0 h-120.5 w-130 origin-[241px_241px] scale-[0.75] bg-transparent text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1A1B1C] xl:scale-[0.85] 2xl:scale-100"
         >
           <Rhombuses className="left-[70.585px] top-[70.585px] h-[340.83px] w-[340.83px]" />
           <img
             src={camera}
             alt=""
             aria-hidden="true"
-            className="absolute left-[173px] top-[173px] h-[136px] w-[136px]"
+            className="absolute left-43.25 top-43.25 h-34 w-34"
           />
-          <div className="absolute left-[281px] top-[126px] h-[76px] w-[239px]">
+          <div className="absolute left-70.25 top-31.5 h-19 w-59.75">
             <img
               src={cameraConnector}
               alt=""
               aria-hidden="true"
-              className="absolute left-0 top-[17px] h-[59px] w-[66px]"
+              className="absolute left-0 top-4.25 h-14.75 w-16.5"
             />
-            <p className="absolute left-[72px] top-0 h-12 w-[167px] text-left text-[14px] font-normal leading-6 tracking-[0] text-[#1A1B1C] uppercase">
+            <p className="absolute left-18 top-0 h-12 w-41.75 text-left text-[14px] font-normal leading-6 tracking-normal text-[#1A1B1C] uppercase">
               <span className="block">ALLOW A.I.</span>
               <span className="block">TO SCAN YOUR FACE</span>
             </p>
@@ -66,23 +131,24 @@ export default function ImageSelection({ onBack }) {
         <button
           type="button"
           aria-label="Use gallery"
-          className="absolute left-[calc(75%-247px)] top-0 h-[482px] w-[488px] origin-[247px_241px] scale-[0.75] bg-transparent text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#1A1B1C] xl:scale-[0.85] 2xl:scale-100"
+          onClick={handleGalleryClick}
+          className="absolute left-[calc(75%-247px)] top-0 h-120.5 w-122 origin-[247px_241px] scale-[0.75] bg-transparent text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1A1B1C] xl:scale-[0.85] 2xl:scale-100"
         >
           <Rhombuses className="left-[76.585px] top-[70.585px] h-[340.83px] w-[340.83px]" />
           <img
             src={gallery}
             alt=""
             aria-hidden="true"
-            className="absolute left-[179px] top-[173px] h-[136px] w-[136px]"
+            className="absolute left-44.75 top-43.25 h-34 w-34"
           />
-          <div className="absolute left-0 top-[281px] h-[93px] w-[210px]">
+          <div className="absolute left-0 top-70.25 h-23.25 w-52.5">
             <img
               src={galleryConnector}
               alt=""
               aria-hidden="true"
               className="absolute left-[143.67px] top-0 h-[59.37px] w-[66.33px]"
             />
-            <p className="absolute left-0 top-[45px] h-12 w-[136px] text-right text-[14px] font-normal leading-6 tracking-[0] text-[#1A1B1C] uppercase">
+            <p className="absolute left-0 top-11.25 h-12 w-34 text-right text-[14px] font-normal leading-6 tracking-normal text-[#1A1B1C] uppercase">
               <span className="block">ALLOW A.I.</span>
               <span className="block">ACCESS GALLERY</span>
             </p>
@@ -94,11 +160,11 @@ export default function ImageSelection({ onBack }) {
         <button
           type="button"
           aria-label="Use camera"
-          className="relative flex h-[220px] w-[220px] shrink-0 items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C]"
+          className="relative flex h-55 w-55 shrink-0 items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C]"
         >
-          <Rhombuses className="left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 [&>*]:scale-[0.646]" />
+          <Rhombuses className="left-1/2 top-1/2 h-55 w-55 -translate-x-1/2 -translate-y-1/2 *:scale-[0.646]" />
           <img src={camera} alt="" aria-hidden="true" className="relative z-10 h-24 w-24" />
-          <p className="absolute -bottom-12 left-1/2 w-64 -translate-x-1/2 text-center text-[14px] font-normal leading-6 tracking-[0] text-[#1A1B1C] uppercase">
+          <p className="absolute -bottom-12 left-1/2 w-64 -translate-x-1/2 text-center text-[14px] font-normal leading-6 tracking-normal text-[#1A1B1C] uppercase">
             ALLOW A.I. TO SCAN YOUR FACE
           </p>
         </button>
@@ -106,11 +172,12 @@ export default function ImageSelection({ onBack }) {
         <button
           type="button"
           aria-label="Use gallery"
-          className="relative flex h-[220px] w-[220px] shrink-0 items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C]"
+          onClick={handleGalleryClick}
+          className="relative flex h-55 w-55 shrink-0 items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C]"
         >
-          <Rhombuses className="left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2 [&>*]:scale-[0.646]" />
+          <Rhombuses className="left-1/2 top-1/2 h-55 w-55 -translate-x-1/2 -translate-y-1/2 *:scale-[0.646]" />
           <img src={gallery} alt="" aria-hidden="true" className="relative z-10 h-24 w-24" />
-          <p className="absolute -bottom-12 left-1/2 w-64 -translate-x-1/2 text-center text-[14px] font-normal leading-6 tracking-[0] text-[#1A1B1C] uppercase">
+          <p className="absolute -bottom-12 left-1/2 w-64 -translate-x-1/2 text-center text-[14px] font-normal leading-6 tracking-normal text-[#1A1B1C] uppercase">
             ALLOW A.I. ACCESS GALLERY
           </p>
         </button>
