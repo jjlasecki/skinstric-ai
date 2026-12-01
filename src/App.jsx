@@ -3,6 +3,7 @@ import Header from "./components/Header.jsx";
 import IntroduceYourself from "./components/IntroduceYourself.jsx";
 import ImageSelection from "./components/ImageSelection.jsx";
 import AnalysisSelection from "./components/AnalysisSelection.jsx";
+import Demographics from "./components/Demographics.jsx";
 import NavigationButton from "./components/NavigationButton.jsx";
 
 function App() {
@@ -52,7 +53,14 @@ function App() {
       <AnalysisSelection
         analysisData={analysisData}
         onBack={() => setCurrentPage("imageSelection")}
+        onDemographics={() => setCurrentPage("demographics")}
       />
+    );
+  }
+
+  if (currentPage === "demographics") {
+    return (
+      <Demographics onBack={() => setCurrentPage("analysisSelection")} />
     );
   }
 
