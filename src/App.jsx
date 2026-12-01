@@ -60,7 +60,10 @@ function App() {
 
   if (currentPage === "demographics") {
     return (
-      <Demographics onBack={() => setCurrentPage("analysisSelection")} />
+      <Demographics
+        analysisData={analysisData}
+        onBack={() => setCurrentPage("analysisSelection")}
+      />
     );
   }
 
