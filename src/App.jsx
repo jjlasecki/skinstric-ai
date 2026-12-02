@@ -2,6 +2,7 @@ import { useState } from "react";
 import Header from "./components/Header.jsx";
 import IntroduceYourself from "./components/IntroduceYourself.jsx";
 import ImageSelection from "./components/ImageSelection.jsx";
+import CameraCapture from "./components/CameraCapture.jsx";
 import AnalysisSelection from "./components/AnalysisSelection.jsx";
 import Demographics from "./components/Demographics.jsx";
 import NavigationButton from "./components/NavigationButton.jsx";
@@ -44,7 +45,14 @@ function App() {
       <ImageSelection
         onBack={() => setCurrentPage("introduction")}
         onAnalysisComplete={handleAnalysisComplete}
+        onCameraAllow={() => setCurrentPage("cameraCapture")}
       />
+    );
+  }
+
+  if (currentPage === "cameraCapture") {
+    return (
+      <CameraCapture onBack={() => setCurrentPage("imageSelection")} />
     );
   }
 
