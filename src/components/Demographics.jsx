@@ -121,7 +121,7 @@ export default function Demographics({ analysisData, onBack }) {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setActiveCategory(key)}
-                className={`flex h-26 min-w-0 flex-col justify-between border-0 border-t border-solid border-t-[#1A1B1C]/30 px-2 py-3 text-left text-xs font-semibold leading-5 tracking-[-0.02em] uppercase sm:px-4 sm:text-base sm:leading-6 ${
+                className={`flex h-26 min-w-0 cursor-pointer flex-col justify-between border-0 border-t border-solid border-t-[#1A1B1C]/30 px-2 py-3 text-left text-xs font-semibold leading-5 tracking-[-0.02em] uppercase sm:px-4 sm:text-base sm:leading-6 ${
                   selected
                     ? "bg-[#1A1B1C] text-[#FCFCFC]"
                     : "bg-[#F3F3F4] text-[#1A1B1C] hover:bg-[#E1E1E2]"
@@ -213,7 +213,7 @@ export default function Demographics({ analysisData, onBack }) {
                           [activeCategory]: name,
                         }))
                       }
-                      className={`flex h-12 w-full items-center justify-between gap-2 px-4 text-left text-base font-normal leading-6 tracking-[-0.02em] ${
+                      className={`flex h-12 w-full cursor-pointer items-center justify-between gap-2 px-4 text-left text-base font-normal leading-6 tracking-[-0.02em] ${
                         selected
                           ? "bg-[#1A1B1C] text-[#FCFCFC]"
                           : "text-[#1A1B1C]"
@@ -250,13 +250,13 @@ export default function Demographics({ analysisData, onBack }) {
         <div className="flex items-center gap-4.25">
           <button
             type="button"
-            className="h-8.75 w-18.25 border border-[#1A1B1C] bg-transparent px-4 py-2.25 text-sm font-semibold leading-4 tracking-[-0.02em] text-[#1A1B1C] uppercase"
+            className="h-8.75 w-18.25 cursor-pointer border border-[#1A1B1C] bg-transparent px-4 py-2.25 text-sm font-semibold leading-4 tracking-[-0.02em] text-[#1A1B1C] uppercase"
           >
             Reset
           </button>
           <button
             type="button"
-            className="h-8.75 w-23.75 border border-[#1A1B1C] bg-[#1A1B1C] px-4 py-2.25 text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase"
+            className="h-8.75 w-23.75 cursor-pointer border border-[#1A1B1C] bg-[#1A1B1C] px-4 py-2.25 text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase"
           >
             Confirm
           </button>

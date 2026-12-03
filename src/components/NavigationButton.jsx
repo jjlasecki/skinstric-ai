@@ -54,7 +54,7 @@ export default function NavigationButton({
       onClick={onClick}
       onFocus={onFocus}
       onBlur={onBlur}
-      className={`flex items-center bg-transparent text-[14px] font-semibold leading-4 uppercase tracking-[-0.02em] transition-[gap,height,color] duration-400 ease-in-out motion-reduce:transition-none ${textColor} ${
+      className={`flex cursor-pointer items-center bg-transparent text-[14px] font-semibold leading-4 uppercase tracking-[-0.02em] transition-[gap,height,color] duration-400 ease-in-out motion-reduce:transition-none ${textColor} ${
         expanded ? "h-19.5 gap-6" : "h-11 gap-4"
       }`}
     >

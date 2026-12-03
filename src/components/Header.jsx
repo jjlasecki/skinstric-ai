@@ -28,7 +28,7 @@ export default function Header({
       {showEnterCode && (
         <button
           type="button"
-          className="h-8 w-23 bg-[#1A1B1C] text-[10px] font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase"
+          className="h-8 w-23 cursor-pointer bg-[#1A1B1C] text-[10px] font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase"
         >
           ENTER CODE
         </button>

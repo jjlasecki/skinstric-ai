@@ -28,7 +28,7 @@ export default function AnalysisSelection({ onBack, onDemographics }) {
             <button
               type="button"
               onClick={onDemographics}
-              className="@container flex aspect-square items-center justify-center border-0 bg-[#E1E1E2] p-0 text-[#1A1B1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1B1C]"
+              className="@container flex aspect-square cursor-pointer items-center justify-center border-0 bg-[#E1E1E2] p-0 text-[#1A1B1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1B1C]"
             >
               <span className="block w-full -rotate-45 whitespace-nowrap text-center text-[clamp(8px,12cqw,16px)] font-semibold leading-6 tracking-[-0.02em] uppercase">
                 DEMOGRAPHICS

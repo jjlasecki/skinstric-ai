@@ -241,7 +241,7 @@ export default function ImageSelection({
             type="button"
             aria-label="Use camera"
             onClick={openCameraDialog}
-            className="absolute inset-0 bg-transparent text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1A1B1C]"
+            className="absolute inset-0 cursor-pointer bg-transparent text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1A1B1C]"
           >
             <Rhombuses className="left-[70.585px] top-[70.585px] h-[340.83px] w-[340.83px]" />
             <img
@@ -283,14 +283,14 @@ export default function ImageSelection({
                   ref={desktopDenyButtonRef}
                   type="button"
                   onClick={() => setIsCameraDialogOpen(false)}
-                  className="h-8.75 w-17 bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
+                  className="h-8.75 w-17 cursor-pointer bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
                 >
                   Deny
                 </button>
                 <button
                   type="button"
                   onClick={allowCamera}
-                  className="h-8.75 w-20 bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
+                  className="h-8.75 w-20 cursor-pointer bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
                 >
                   Allow
                 </button>
@@ -304,9 +304,9 @@ export default function ImageSelection({
           aria-label="Use gallery"
           disabled={isLoading || isCameraDialogOpen}
           onClick={handleGalleryClick}
-          className={`absolute left-[calc(75%-247px)] top-0 h-120.5 w-122 origin-[247px_241px] scale-[0.75] text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1A1B1C] xl:scale-[0.85] 2xl:scale-100 ${
+          className={`absolute left-[calc(75%-247px)] top-0 h-120.5 w-122 origin-[247px_241px] scale-[0.75] text-left enabled:cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1A1B1C] xl:scale-[0.85] 2xl:scale-100 ${
             isCameraDialogOpen
-              ? "z-10 border border-[#D9D9D9] bg-transparent"
+              ? "z-10 border border-[#D9D9D9]/50 bg-transparent"
               : "border-0 bg-transparent"
           }`}
         >
@@ -346,7 +346,7 @@ export default function ImageSelection({
             type="button"
             aria-label="Use camera"
             onClick={openCameraDialog}
-            className="relative flex h-55 w-55 shrink-0 items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C]"
+            className="relative flex h-55 w-55 shrink-0 cursor-pointer items-center justify-center bg-transparent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C]"
           >
             <Rhombuses className="left-1/2 top-1/2 h-55 w-55 -translate-x-1/2 -translate-y-1/2 *:scale-[0.646]" />
             <img src={camera} alt="" aria-hidden="true" className="relative z-10 h-24 w-24" />
@@ -374,14 +374,14 @@ export default function ImageSelection({
                   ref={mobileDenyButtonRef}
                   type="button"
                   onClick={() => setIsCameraDialogOpen(false)}
-                  className="h-8.75 w-17 bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
+                  className="h-8.75 w-17 cursor-pointer bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
                 >
                   Deny
                 </button>
                 <button
                   type="button"
                   onClick={allowCamera}
-                  className="h-8.75 w-20 bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
+                  className="h-8.75 w-20 cursor-pointer bg-[#1A1B1C] text-sm font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FCFCFC]"
                 >
                   Allow
                 </button>
@@ -395,9 +395,9 @@ export default function ImageSelection({
           aria-label="Use gallery"
           disabled={isLoading || isCameraDialogOpen}
           onClick={handleGalleryClick}
-          className={`relative flex h-55 w-55 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C] ${
+          className={`relative flex h-55 w-55 shrink-0 enabled:cursor-pointer disabled:cursor-not-allowed items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1A1B1C] ${
             isCameraDialogOpen
-              ? "border border-[#D9D9D9] bg-transparent"
+              ? "border border-[#D9D9D9]/50 bg-transparent"
               : "border-0 bg-transparent"
           }`}
         >

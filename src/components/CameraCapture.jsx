@@ -132,7 +132,7 @@ function CameraError({ message, onBack }) {
         <button
           type="button"
           onClick={onBack}
-          className="mt-6 border border-[#1A1B1C] px-4 py-2 text-sm font-semibold tracking-[-0.02em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1B1C]"
+          className="mt-6 cursor-pointer border border-[#1A1B1C] px-4 py-2 text-sm font-semibold tracking-[-0.02em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1A1B1C]"
         >
           Return to image selection
         </button>
@@ -398,7 +398,7 @@ export default function CameraCapture({ onBack, onAnalysisComplete }) {
                 type="button"
                 aria-label="Take picture"
                 onClick={captureStill}
-                className="absolute top-20 right-4 z-20 flex h-15.5 translate-y-0 items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FCFCFC] md:top-1/2 md:right-8 md:-translate-y-1/2"
+                className="absolute top-20 right-4 z-20 flex h-15.5 translate-y-0 cursor-pointer items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FCFCFC] md:top-1/2 md:right-8 md:-translate-y-1/2"
               >
                 <span className="text-[14px] font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC]/70 uppercase">
                   TAKE PICTURE
@@ -462,7 +462,7 @@ export default function CameraCapture({ onBack, onAnalysisComplete }) {
             captured={cameraState === "captured"}
             className={`absolute bottom-4 left-1/2 w-[min(492px,calc(100vw-32px))] -translate-x-1/2 ${
               cameraState === "captured" ? "md:bottom-10.5" : "md:bottom-12"
-            }`}
+            } md:max-lg:bottom-26`}
           />
         </>
       )}
