@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import camera from "../assets/camera.svg";
 import captureButton from "../assets/capture-button.svg";
+import { hasExpectedAnalysisData, PHASE_TWO_API_URL } from "../analysisApi.js";
 import Header from "./Header.jsx";
 import NavigationButton from "./NavigationButton.jsx";
+import PreparingAnalysis from "./PreparingAnalysis.jsx";
 
 function stopMediaStream(stream) {
   stream?.getTracks().forEach((track) => track.stop());
@@ -36,6 +38,7 @@ function getCameraErrorMessage(error) {
 function SelfieInstructions({
   light = false,
   initialization = false,
+  captured = false,
   className = "",
 }) {
   const textColor = light ? "text-[#FCFCFC]" : "text-[#1A1B1C]";
@@ -58,14 +61,20 @@ function SelfieInstructions({
         }`}
       >
         {["NEUTRAL EXPRESSION", "FRONTAL POSE", "ADEQUATE LIGHTING"].map(
-          (instruction) => (
+          (instruction, index) => (
             <li
               key={instruction}
-              className="flex items-center gap-1.25 text-sm font-normal leading-6 tracking-normal uppercase"
+              className={`flex items-center gap-1.25 text-sm font-normal leading-6 tracking-normal uppercase ${
+                captured && index < 2 ? "opacity-50" : ""
+              }`}
             >
               <span
                 aria-hidden="true"
-                className={`h-2 w-2 shrink-0 rotate-45 border bg-transparent ${diamondColor}`}
+                className={`h-2 w-2 shrink-0 rotate-45 ${
+                  captured
+                    ? "border-0 bg-[#FCFCFC]"
+                    : `border bg-transparent ${diamondColor}`
+                }`}
               />
               {instruction}
             </li>
@@ -132,10 +141,16 @@ function CameraError({ message, onBack }) {
   );
 }
 
-export default function CameraCapture({ onBack }) {
+export default function CameraCapture({ onBack, onAnalysisComplete }) {
   const [cameraState, setCameraState] = useState("initializing");
   const [cameraError, setCameraError] = useState("");
+  const [captureError, setCaptureError] = useState("");
+  const [submissionError, setSubmissionError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [cameraStream, setCameraStream] = useState(null);
+  const [capturedImage, setCapturedImage] = useState("");
+  const [cameraRequestKey, setCameraRequestKey] = useState(0);
+  const submissionInProgressRef = useRef(false);
   const streamRef = useRef(null);
   const videoRef = useRef(null);
 
@@ -179,7 +194,7 @@ export default function CameraCapture({ onBack }) {
       stopMediaStream(streamRef.current);
       streamRef.current = null;
     };
-  }, []);
+  }, [cameraRequestKey]);
 
   const handleCameraFailure = useCallback((error) => {
     setCameraError(getCameraErrorMessage(error));
@@ -212,6 +227,128 @@ export default function CameraCapture({ onBack }) {
     cameraStream?.getVideoTracks()[0]?.getSettings?.().facingMode;
   const shouldMirrorPreview = facingMode !== "environment";
 
+  const captureStill = () => {
+    const video = videoRef.current;
+
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
+      setCaptureError("The camera image isn't ready yet. Please try again.");
+      return;
+    }
+
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+
+      const context = canvas.getContext("2d");
+      if (!context) {
+        setCaptureError("We couldn't capture the image. Please try again.");
+        return;
+      }
+
+      if (shouldMirrorPreview) {
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+      }
+
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+      if (!imageDataUrl.startsWith("data:image/jpeg;base64,")) {
+        throw new Error("The captured image could not be encoded.");
+      }
+
+      setCapturedImage(imageDataUrl);
+      setCaptureError("");
+      setCameraState("captured");
+      stopMediaStream(streamRef.current);
+      streamRef.current = null;
+      setCameraStream(null);
+    } catch {
+      setCaptureError("We couldn't capture the image. Please try again.");
+    }
+  };
+
+  const returnToLivePreview = () => {
+    setCapturedImage("");
+    setCaptureError("");
+    setCameraError("");
+    setSubmissionError("");
+    setCameraState("initializing");
+    setCameraRequestKey((key) => key + 1);
+  };
+
+  const submitCapturedImage = async () => {
+    if (submissionInProgressRef.current) {
+      return;
+    }
+
+    const dataUrlSeparator = capturedImage.indexOf(",");
+    if (dataUrlSeparator === -1) {
+      setSubmissionError("We couldn't read the captured image. Please take it again.");
+      return;
+    }
+
+    if (typeof onAnalysisComplete !== "function") {
+      setSubmissionError("Analysis could not continue. Please try again.");
+      return;
+    }
+
+    submissionInProgressRef.current = true;
+    setIsSubmitting(true);
+    setSubmissionError("");
+
+    try {
+      let response;
+      try {
+        response = await fetch(PHASE_TWO_API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            image: capturedImage.slice(dataUrlSeparator + 1),
+          }),
+        });
+      } catch {
+        setSubmissionError(
+          "We couldn't connect to the analysis service. Check your connection and try again.",
+        );
+        return;
+      }
+
+      if (!response.ok) {
+        setSubmissionError("The image analysis request failed. Please try again.");
+        return;
+      }
+
+      let responseData;
+      try {
+        responseData = await response.json();
+      } catch {
+        setSubmissionError(
+          "The analysis service returned an unreadable response. Please try again.",
+        );
+        return;
+      }
+
+      if (!hasExpectedAnalysisData(responseData)) {
+        setSubmissionError(
+          "The analysis service returned unexpected data. Please try again.",
+        );
+        return;
+      }
+
+      onAnalysisComplete(responseData);
+    } finally {
+      submissionInProgressRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  if (isSubmitting) {
+    return <PreparingAnalysis />;
+  }
+
   return (
     <main
       className={`relative h-dvh w-full overflow-hidden ${
@@ -237,39 +374,95 @@ export default function CameraCapture({ onBack }) {
         />
       )}
 
+      {cameraState === "captured" && capturedImage && (
+        <img
+          src={capturedImage}
+          alt="Captured selfie preview"
+          className="absolute inset-0 z-0 h-full w-full object-cover object-center"
+        />
+      )}
+
       {cameraState === "initializing" && <InitializationScreen />}
 
       {cameraState === "error" && (
         <CameraError message={cameraError} onBack={onBack} />
       )}
 
-      {cameraState === "live" && (
+      {(cameraState === "live" || cameraState === "captured") && (
         <>
           <Header location="ANALYSIS" showEnterCode={false} variant="light" />
 
-          <button
-            type="button"
-            aria-label="Take picture"
-            className="absolute top-20 right-4 z-20 flex h-[62px] -translate-y-0 items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FCFCFC] md:top-1/2 md:right-8 md:-translate-y-1/2"
-          >
-            <span className="text-[14px] font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC]/70 uppercase">
-              TAKE PICTURE
-            </span>
-            <img src={captureButton} alt="" aria-hidden="true" className="h-[62px] w-[62px]" />
-          </button>
+          {cameraState === "live" && (
+            <>
+              <button
+                type="button"
+                aria-label="Take picture"
+                onClick={captureStill}
+                className="absolute top-20 right-4 z-20 flex h-15.5 translate-y-0 items-center gap-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FCFCFC] md:top-1/2 md:right-8 md:-translate-y-1/2"
+              >
+                <span className="text-[14px] font-semibold leading-4 tracking-[-0.02em] text-[#FCFCFC]/70 uppercase">
+                  TAKE PICTURE
+                </span>
+                <img
+                  src={captureButton}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-15.5 w-15.5"
+                />
+              </button>
+
+              {captureError && (
+                <p
+                  role="alert"
+                  className="absolute top-36 left-1/2 z-30 w-[min(90%,32rem)] -translate-x-1/2 rounded bg-[#1A1B1C]/75 px-4 py-3 text-center text-sm text-[#FCFCFC] md:top-[calc(50%+48px)]"
+                >
+                  {captureError}
+                </p>
+              )}
+            </>
+          )}
 
           <div className="absolute top-20 left-4 z-20 md:top-auto md:bottom-9 md:left-8">
             <NavigationButton
               label="BACK"
               direction="left"
-              onClick={onBack}
+              onClick={
+                cameraState === "captured" ? returnToLivePreview : onBack
+              }
               variant="light"
             />
           </div>
 
+          {cameraState === "captured" && (
+            <>
+              {submissionError && (
+                <p
+                  role="alert"
+                  className="absolute top-1/2 left-1/2 z-20 w-[min(90%,32rem)] -translate-x-1/2 -translate-y-1/2 rounded bg-[#1A1B1C]/75 px-4 py-3 text-center text-sm text-[#FCFCFC]"
+                >
+                  {submissionError}
+                </p>
+              )}
+              <p className="absolute top-[clamp(144px,26.46dvh,254px)] left-1/2 z-10 -translate-x-1/2 text-center text-sm font-normal leading-6 tracking-normal text-[#FCFCFC] uppercase">
+                GREAT SHOT!
+              </p>
+              <div className="absolute top-20 right-4 z-20 md:top-auto md:right-8 md:bottom-9">
+                <NavigationButton
+                  label="PROCEED"
+                  direction="right"
+                  onClick={submitCapturedImage}
+                  variant="light"
+                />
+              </div>
+            </>
+          )}
+
           <SelfieInstructions
             light
-            className="absolute bottom-4 left-1/2 w-[min(492px,calc(100vw-32px))] -translate-x-1/2 md:bottom-12"
+            captured={cameraState === "captured"}
+            className={`absolute bottom-4 left-1/2 w-[min(492px,calc(100vw-32px))] -translate-x-1/2 ${
+              cameraState === "captured" ? "md:bottom-10.5" : "md:bottom-12"
+            }`}
           />
         </>
       )}

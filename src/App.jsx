@@ -52,7 +52,10 @@ function App() {
 
   if (currentPage === "cameraCapture") {
     return (
-      <CameraCapture onBack={() => setCurrentPage("imageSelection")} />
+      <CameraCapture
+        onBack={() => setCurrentPage("imageSelection")}
+        onAnalysisComplete={handleAnalysisComplete}
+      />
     );
   }
 
