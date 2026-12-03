@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "./Header.jsx";
 import NavigationButton from "./NavigationButton.jsx";
 import radioSelected from "../assets/radio-selected.svg";
 import radioUnselected from "../assets/radio-unselected.svg";
 
 const confidenceCircleCircumference = 2 * Math.PI * 190;
+const selectedAttributesStorageKey = "skinstric-ai-demographic-selections";
 
 function getSortedPredictions(scores) {
   if (
@@ -49,6 +50,18 @@ export default function Demographics({ analysisData, onBack }) {
     age: agePredictions[0]?.name ?? null,
     sex: genderPredictions[0]?.name ?? null,
   }));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        selectedAttributesStorageKey,
+        JSON.stringify(selectedAttributes),
+      );
+    } catch (error) {
+      console.warn("Unable to save demographic selections to localStorage.", error);
+    }
+  }, [selectedAttributes]);
+
   const categories = [
     {
       key: "race",
